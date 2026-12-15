@@ -19,6 +19,19 @@ final class KDNativeShimmerTests: XCTestCase {
         XCTAssertTrue(config.respectsReduceMotion)
     }
 
+    // Test that `let config = ShimmerConfig(); config.x = ...` remains source-compatible (reference type)
+    func testShimmerConfigReferenceSemanticsBackwardCompatibility() {
+        let config = ShimmerConfig()
+        config.animationDuration = 2.5
+        config.shimmerDirection = .bottomToTop
+
+        XCTAssertEqual(config.animationDuration, 2.5)
+        XCTAssertEqual(config.shimmerDirection, .bottomToTop)
+
+        let equivalent = ShimmerConfig(animationDuration: 2.5, shimmerDirection: .bottomToTop)
+        XCTAssertEqual(config, equivalent)
+    }
+
     // Test that customizing shimmerHighlightColor dynamically drives default shimmerGradient
     func testShimmerHighlightColorDrivesDefaultGradient() {
         let customHighlight = Color.mint
@@ -58,18 +71,6 @@ final class KDNativeShimmerTests: XCTestCase {
         XCTAssertEqual(config.redactionReason, .placeholderCircle)
     }
 
-    // Test value-type semantics and Equatable conformance
-    func testShimmerConfigValueTypeSemanticsAndEquality() {
-        let a = ShimmerConfig(shimmerDirection: .topToBottom, shimmerDelay: 0.5)
-        var b = a
-        XCTAssertEqual(a, b)
-
-        b.animationDuration = 2.5
-        XCTAssertNotEqual(a, b)
-        XCTAssertEqual(a.animationDuration, 1.5)
-        XCTAssertEqual(b.animationDuration, 2.5)
-    }
-
     // Test Reduce Motion accessibility render mode resolution
     func testReduceMotionRenderModeResolution() {
         let accessibleConfig = ShimmerConfig(respectsReduceMotion: true)
@@ -80,17 +81,32 @@ final class KDNativeShimmerTests: XCTestCase {
         XCTAssertEqual(forcedSweepConfig.effectiveRenderMode(reduceMotionEnabled: true), .animatedSweep)
     }
 
+    // Test ShimmerBlock & ShimmerAvatar always disable redaction under default environment config (preserving cornerRadius/shape)
+    func testSkeletonPrimitivesDisableRedactionUnderDefaultAndCustomConfigs() {
+        let defaultEnv = ShimmerConfig(shimmerHighlightColor: .cyan, shouldRedact: true)
+
+        let blockWithDefaultEnv = ShimmerBlock(height: 140, cornerRadius: 14)
+        let resolvedBlock = blockWithDefaultEnv.resolvedConfig(environment: defaultEnv)
+        XCTAssertFalse(resolvedBlock.shouldRedact)
+        XCTAssertEqual(resolvedBlock.shimmerHighlightColor, .cyan)
+        // Ensure original environment config was not mutated
+        XCTAssertTrue(defaultEnv.shouldRedact)
+
+        let avatarWithDefaultEnv = ShimmerAvatar(size: 48)
+        let resolvedAvatar = avatarWithDefaultEnv.resolvedConfig(environment: defaultEnv)
+        XCTAssertFalse(resolvedAvatar.shouldRedact)
+        XCTAssertTrue(defaultEnv.shouldRedact)
+    }
+
     // Test ShimmerDirection and RedactionReason enum cases
     func testDirectionAndRedactionReasonCases() {
         XCTAssertEqual(ShimmerDirection.allCases, [.leftToRight, .rightToLeft, .topToBottom, .bottomToTop])
         XCTAssertEqual(RedactionReason.allCases, [.placeholder, .placeholderCircle, .confidential, .blurred])
     }
 
-    // Test Skeleton Primitive Views & Environment / Bool Overloads End-to-End
-    func testSkeletonViewsAndModifiersEndToEnd() {
-        // ShimmerTextLines height math and clamping
+    // Test Skeleton Primitive Views & Environment / Bool Overloads
+    func testSkeletonViewsAndModifiers() {
         let linesView = ShimmerTextLines(lines: 4, lineHeight: 12, spacing: 6, lastLineRatio: 0.6)
-        // 4 * 12 + 3 * 6 = 48 + 18 = 66
         XCTAssertEqual(linesView.totalHeight, 66)
         _ = linesView.body
 
@@ -105,7 +121,6 @@ final class KDNativeShimmerTests: XCTestCase {
         let avatar = ShimmerAvatar(size: 56, isLoading: true)
         _ = avatar.body
 
-        // Plain Bool overload + Binding<Bool> overload + .shimmerConfig environment modifier
         let customTheme = ShimmerConfig(shimmerHighlightColor: .orange, shimmerDirection: .rightToLeft)
         let themedHierarchy = VStack {
             Text("Plain Bool").animatePlaceholder(isLoading: true)

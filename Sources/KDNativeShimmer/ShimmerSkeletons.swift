@@ -15,6 +15,8 @@ public struct ShimmerBlock: View {
     public let isLoading: Bool
     public let config: ShimmerConfig?
 
+    @Environment(\.shimmerConfig) private var environmentConfig
+
     public init(
         width: CGFloat? = nil,
         height: CGFloat = 16,
@@ -34,14 +36,13 @@ public struct ShimmerBlock: View {
             .fill(Color.gray.opacity(0.22))
             .frame(width: width, height: height)
             .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
-            .animatePlaceholder(isLoading: isLoading, config: makeBlockConfig())
+            .animatePlaceholder(isLoading: isLoading, config: resolvedConfig(environment: environmentConfig))
             .accessibilityHidden(isLoading)
     }
 
-    private func makeBlockConfig() -> ShimmerConfig? {
-        guard var overridden = config else { return nil }
-        overridden.shouldRedact = false
-        return overridden
+    /// Always disables redaction on raw shape blocks so `cornerRadius` is preserved under both explicit and environment configs.
+    func resolvedConfig(environment: ShimmerConfig) -> ShimmerConfig {
+        (config ?? environment).copy(shouldRedact: false)
     }
 }
 
@@ -50,6 +51,8 @@ public struct ShimmerAvatar: View {
     public let size: CGFloat
     public let isLoading: Bool
     public let config: ShimmerConfig?
+
+    @Environment(\.shimmerConfig) private var environmentConfig
 
     public init(
         size: CGFloat = 48,
@@ -65,8 +68,12 @@ public struct ShimmerAvatar: View {
         Circle()
             .fill(Color.gray.opacity(0.22))
             .frame(width: size, height: size)
-            .animatePlaceholder(isLoading: isLoading, config: config)
+            .animatePlaceholder(isLoading: isLoading, config: resolvedConfig(environment: environmentConfig))
             .accessibilityHidden(isLoading)
+    }
+
+    func resolvedConfig(environment: ShimmerConfig) -> ShimmerConfig {
+        (config ?? environment).copy(shouldRedact: false)
     }
 }
 

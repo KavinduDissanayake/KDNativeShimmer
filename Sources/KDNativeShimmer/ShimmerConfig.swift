@@ -22,8 +22,8 @@ public enum ShimmerRenderMode: Equatable, Sendable {
 
 // MARK: - ShimmerConfig
 
-/// A configuration value for the shimmer effect, with options for color, opacity, animation duration, direction, delay, accessibility, and redaction.
-public struct ShimmerConfig: Equatable, Sendable {
+/// A configuration class for the shimmer effect, with options for color, opacity, animation duration, direction, delay, accessibility, and redaction.
+public class ShimmerConfig: Equatable, @unchecked Sendable {
     public var shimmerBaseColor: Color
     public var shimmerHighlightColor: Color
     public var shimmerOpacity: Double
@@ -59,12 +59,41 @@ public struct ShimmerConfig: Equatable, Sendable {
         self.respectsReduceMotion = respectsReduceMotion
     }
 
+    /// Returns a copy of this configuration with `shouldRedact` overridden.
+    func copy(shouldRedact: Bool) -> ShimmerConfig {
+        ShimmerConfig(
+            shimmerBaseColor: shimmerBaseColor,
+            shimmerHighlightColor: shimmerHighlightColor,
+            shimmerOpacity: shimmerOpacity,
+            animationDuration: animationDuration,
+            shimmerGradient: shimmerGradient,
+            shouldRedact: shouldRedact,
+            shimmerDirection: shimmerDirection,
+            shimmerDelay: shimmerDelay,
+            redactionReason: redactionReason,
+            respectsReduceMotion: respectsReduceMotion
+        )
+    }
+
     /// Resolves whether the shimmer should animate or render a static placeholder based on Reduce Motion.
     public func effectiveRenderMode(reduceMotionEnabled: Bool) -> ShimmerRenderMode {
         if respectsReduceMotion && reduceMotionEnabled {
             return .staticPlaceholder
         }
         return .animatedSweep
+    }
+
+    public static func == (lhs: ShimmerConfig, rhs: ShimmerConfig) -> Bool {
+        lhs.shimmerBaseColor == rhs.shimmerBaseColor &&
+        lhs.shimmerHighlightColor == rhs.shimmerHighlightColor &&
+        lhs.shimmerOpacity == rhs.shimmerOpacity &&
+        lhs.animationDuration == rhs.animationDuration &&
+        lhs.shimmerGradient == rhs.shimmerGradient &&
+        lhs.shouldRedact == rhs.shouldRedact &&
+        lhs.shimmerDirection == rhs.shimmerDirection &&
+        lhs.shimmerDelay == rhs.shimmerDelay &&
+        lhs.redactionReason == rhs.redactionReason &&
+        lhs.respectsReduceMotion == rhs.respectsReduceMotion
     }
 }
 

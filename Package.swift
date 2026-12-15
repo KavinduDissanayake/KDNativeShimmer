@@ -1,13 +1,11 @@
-// swift-tools-version:5.9
+// swift-tools-version:5.5
 import PackageDescription
 
 let package = Package(
     name: "KDNativeShimmer",
     platforms: [
         .iOS(.v15),
-        .macOS(.v12),
-        .tvOS(.v15),
-        .watchOS(.v8)
+        .macOS(.v12)
     ],
     products: [
         .library(
@@ -31,5 +29,6 @@ let package = Package(
             dependencies: ["KDNativeShimmer"],
             path: "Tests"
         )
-    ]
+    ],
+    swiftLanguageVersions: [.v5]
 )

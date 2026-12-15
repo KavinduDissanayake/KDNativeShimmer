@@ -1,20 +1,20 @@
 # KDNativeShimmer
 
-![Swift](https://img.shields.io/badge/Swift-5.9%2B-orange.svg)
-![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20macOS%20%7C%20tvOS%20%7C%20watchOS-lightgrey.svg)
+![Swift](https://img.shields.io/badge/Swift-5.5%2B-orange.svg)
+![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20macOS-lightgrey.svg)
 ![SPM](https://img.shields.io/badge/SPM-compatible-brightgreen.svg)
 [![Release](https://img.shields.io/github/v/tag/KavinduDissanayake/KDNativeShimmer?label=release)](https://github.com/KavinduDissanayake/KDNativeShimmer/releases)
 
-**KDNativeShimmer** is a customizable, lightweight, and performance-optimized shimmer skeleton loading library for SwiftUI across iOS, macOS, tvOS, and watchOS.
+**KDNativeShimmer** is a customizable, lightweight, and performance-optimized shimmer skeleton loading library for SwiftUI across iOS and macOS.
 
 ---
 
 ## What's New in v1.3.0
 
-* **Value-Type `Sendable` Config & Dynamic Highlight Gradient** — `ShimmerConfig` is now a Swift 6-ready `struct: Equatable, Sendable`, and customizing `shimmerHighlightColor` automatically updates the default sweep gradient without requiring manual `Gradient` construction.
+* **Dynamic Highlight Gradient & `Equatable` / `Sendable` Config** — Customizing `shimmerHighlightColor` now automatically updates the default sweep gradient without requiring manual `Gradient` construction, while keeping `ShimmerConfig` as a backward-compatible reference type.
 * **Plain `Bool` Overload & SwiftUI `@Environment` Theme Support** — Call `.animatePlaceholder(isLoading: isFetching)` directly without a `Binding`, and theme entire view hierarchies using `.shimmerConfig(_:)`.
 * **Built-In Skeleton Primitives** — Compose loading screens rapidly with `ShimmerAvatar`, `ShimmerBlock`, and `ShimmerTextLines`.
-* **Reduce Motion Accessibility & Apple Platforms Expansion** — Automatically respects `@Environment(\.accessibilityReduceMotion)` when `respectsReduceMotion` is enabled, adds tvOS 15+ and watchOS 8+ targets, and bundles `PrivacyInfo.xcprivacy`.
+* **Reduce Motion Accessibility & Privacy Manifest** — Automatically respects `@Environment(\.accessibilityReduceMotion)` when `respectsReduceMotion` is enabled and bundles `PrivacyInfo.xcprivacy`.
 
 ---
 
@@ -22,10 +22,9 @@
 
 | Metric | Target |
 |---|---|
-| **iOS / tvOS** | 15.0+ |
+| **iOS** | 15.0+ |
 | **macOS** | 12.0+ |
-| **watchOS** | 8.0+ |
-| **Swift** | 5.9+ |
+| **Swift** | 5.5+ |
 
 ---
 

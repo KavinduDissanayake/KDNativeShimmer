@@ -28,9 +28,7 @@ struct Placeholder: ViewModifier {
 
 struct PlaceholderCircle: ViewModifier {
     func body(content: Content) -> some View {
-        content
-            .redacted(reason: .placeholder)
-            .clipShape(Capsule())
+        content.redacted(reason: .placeholder)
     }
 }
 
@@ -40,9 +38,9 @@ struct Confidential: ViewModifier {
             .accessibilityLabel(Text("Confidential"))
             .opacity(0)
             .overlay(
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.primary.opacity(0.85))
-                    .padding(.vertical, 3)
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(Color.black.opacity(1))
+                    .padding(.vertical, 4.5)
             )
     }
 }
