@@ -5,17 +5,16 @@
 ![SPM](https://img.shields.io/badge/SPM-compatible-brightgreen.svg)
 [![Release](https://img.shields.io/github/v/tag/KavinduDissanayake/KDNativeShimmer?label=release)](https://github.com/KavinduDissanayake/KDNativeShimmer/releases)
 
-**KDNativeShimmer** is a highly customizable, lightweight, and performance-optimized shimmer skeleton loading effect library for SwiftUI. It helps developers easily add polished, engaging loading placeholders to any view hierarchy while content is fetching, significantly improving perceived performance and app aesthetics.
+**KDNativeShimmer** is a customizable, lightweight, and performance-optimized shimmer skeleton loading library for SwiftUI across iOS and macOS.
 
 ---
 
-## Features
+## What's New in v1.3.0
 
-*   🚀 **Performance-Optimized Rendering** — Uses core SwiftUI animation loops for smooth transitions with zero main-thread lag.
-*   🎨 **Full Color & Gradient Customization** — Modify the base background color, highlight color, opacity, gradient layout, and animation durations.
-*   🔄 **Flexible Directional Sweeps** — Animate shim sweeps in four directions: `.leftToRight`, `.rightToLeft`, `.topToBottom`, and `.bottomToTop`.
-*   🎭 **Native Content Redactions** — Built-in masking overlays that match SwiftUI's redaction logic (`.placeholder`, `.placeholderCircle`, `.confidential`, `.blurred`).
-*   ⏱ **Configurable Loop Delays** — Set a precise pause duration between animation loops to create sophisticated, staggered layout sweeps.
+* **Dynamic Highlight Gradient & `Equatable` / `Sendable` Config** — Customizing `shimmerHighlightColor` now automatically updates the default sweep gradient without requiring manual `Gradient` construction, while keeping `ShimmerConfig` as a backward-compatible reference type.
+* **Plain `Bool` Overload & SwiftUI `@Environment` Theme Support** — Call `.animatePlaceholder(isLoading: isFetching)` directly without a `Binding`, and theme entire view hierarchies using `.shimmerConfig(_:)`.
+* **Built-In Skeleton Primitives** — Compose loading screens rapidly with `ShimmerAvatar`, `ShimmerBlock`, and `ShimmerTextLines`.
+* **Reduce Motion Accessibility & Privacy Manifest** — Automatically respects `@Environment(\.accessibilityReduceMotion)` when `respectsReduceMotion` is enabled and bundles `PrivacyInfo.xcprivacy`.
 
 ---
 
@@ -25,24 +24,16 @@
 |---|---|
 | **iOS** | 15.0+ |
 | **macOS** | 12.0+ |
-| **Xcode** | 12.0+ |
 | **Swift** | 5.5+ |
 
 ---
 
 ## Installation
 
-### Xcode Integration
-1. Go to `File` > `Add Packages...`
-2. Enter the repository URL: `https://github.com/KavinduDissanayake/KDNativeShimmer`
-3. Select your version rules (recommended version: `1.2.0` or higher).
-
 ### Package.swift
-Add `KDNativeShimmer` as a dependency inside your project's `Package.swift`:
-
 ```swift
 dependencies: [
-    .package(url: "https://github.com/KavinduDissanayake/KDNativeShimmer", from: "1.2.0")
+    .package(url: "https://github.com/KavinduDissanayake/KDNativeShimmer", from: "1.3.0")
 ]
 ```
 
@@ -50,9 +41,7 @@ dependencies: [
 
 ## Usage
 
-### 1. Basic Usage
-Import the package and use the `.animatePlaceholder(isLoading:)` modifier directly on any SwiftUI view:
-
+### 1. Basic Usage (Plain `Bool` or `Binding<Bool>`)
 ```swift
 import SwiftUI
 import KDNativeShimmer
@@ -63,9 +52,8 @@ struct LoadingView: View {
     var body: some View {
         VStack(spacing: 16) {
             Text("Loading user profile...")
-                .animatePlaceholder(isLoading: $isFetching)
-                .frame(height: 20)
-            
+                .animatePlaceholder(isLoading: isFetching)
+
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color.gray.opacity(0.1))
                 .frame(height: 120)
@@ -76,24 +64,22 @@ struct LoadingView: View {
 }
 ```
 
-### 2. Custom Configuration
-You can customize the animation duration, delay, direction, colors, and masking using `ShimmerConfig`:
-
+### 2. Screen-Wide `@Environment` Styling & Skeleton Primitives
 ```swift
-let customConfig = ShimmerConfig(
-    shimmerBaseColor: Color.blue.opacity(0.1),
-    shimmerHighlightColor: Color.white.opacity(0.6),
-    shimmerOpacity: 0.2,
-    animationDuration: 1.8,
-    shimmerDirection: .topToBottom,
-    shimmerDelay: 0.8,
-    shouldRedact: true,
-    redactionReason: .blurred
+VStack(alignment: .leading, spacing: 16) {
+    HStack(spacing: 12) {
+        ShimmerAvatar(size: 48)
+        ShimmerTextLines(lines: 2, lastLineRatio: 0.5)
+    }
+    ShimmerBlock(height: 140, cornerRadius: 14)
+}
+.shimmerConfig(
+    ShimmerConfig(
+        shimmerHighlightColor: .cyan.opacity(0.55),
+        animationDuration: 1.4,
+        shimmerDirection: .leftToRight
+    )
 )
-
-// Applying custom settings to your views
-Text("Fetching data...")
-    .animatePlaceholder(isLoading: .constant(true), config: customConfig)
 ```
 
 ---
@@ -102,15 +88,16 @@ Text("Fetching data...")
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `shimmerBaseColor` | `Color` | `.gray` | The base background color of the shimmer skeleton block. |
-| `shimmerHighlightColor` | `Color` | `.white.opacity(0.48)` | The highlight gradient tint color. |
-| `shimmerOpacity` | `Double` | `0.09` | The opacity of the base background layer. |
+| `shimmerBaseColor` | `Color` | `.gray` | Base background color of the shimmer skeleton block. |
+| `shimmerHighlightColor` | `Color` | `.white.opacity(0.48)` | Highlight gradient tint color (automatically drives default `shimmerGradient`). |
+| `shimmerOpacity` | `Double` | `0.09` | Opacity of the base background layer. |
 | `animationDuration` | `Double` | `1.5` | Duration of one shimmer cycle in seconds. |
-| `shimmerGradient` | `Gradient` | Linear clear-white-clear | The gradient pattern of the moving highlight. |
+| `shimmerGradient` | `Gradient` | `[.clear, shimmerHighlightColor, .clear]` | Custom gradient pattern of the moving highlight. |
 | `shouldRedact` | `Bool` | `true` | Apply content masking and redaction to the host view. |
-| `shimmerDirection` | `ShimmerDirection` | `.leftToRight` | Shimmer movement direction (`.leftToRight`, `.rightToLeft`, `.topToBottom`, `.bottomToTop`). |
+| `shimmerDirection` | `ShimmerDirection` | `.leftToRight` | Sweep direction (`.leftToRight`, `.rightToLeft`, `.topToBottom`, `.bottomToTop`). |
 | `shimmerDelay` | `Double` | `0.0` | Pause duration in seconds between animation loops. |
-| `redactionReason` | `RedactionReason` | `.placeholderCircle` | Type of content redaction (`.placeholder`, `.placeholderCircle`, `.confidential`, `.blurred`). |
+| `redactionReason` | `RedactionReason` | `.placeholderCircle` | Content redaction mode (`.placeholder`, `.placeholderCircle`, `.confidential`, `.blurred`). |
+| `respectsReduceMotion` | `Bool` | `true` | Falls back to a static placeholder when system Reduce Motion is enabled. |
 
 ---
 
@@ -124,6 +111,4 @@ Text("Fetching data...")
 
 ## License
 
-Released under the MIT License. See [LICENSE](LICENSE) for details.
-
-Copyright (c) 2026 Kavindu Dissanayake.
+Released under the MIT License. Copyright (c) 2026 Kavindu Dissanayake.

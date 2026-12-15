@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "KDNativeShimmer",
     platforms: [
-        .iOS(.v15), // Support for iOS 15 and above
+        .iOS(.v15),
         .macOS(.v12)
     ],
     products: [
@@ -19,7 +19,10 @@ let package = Package(
             name: "KDNativeShimmer",
             dependencies: [],
             path: "Sources",
-            exclude: ["Ss"]
+            exclude: ["Ss"],
+            resources: [
+                .process("KDNativeShimmer/PrivacyInfo.xcprivacy")
+            ]
         ),
         .testTarget(
             name: "KDNativeShimmerTests",
@@ -27,5 +30,5 @@ let package = Package(
             path: "Tests"
         )
     ],
-    swiftLanguageVersions: [.v5] // This ensures compatibility with Swift 5.x versions
+    swiftLanguageVersions: [.v5]
 )

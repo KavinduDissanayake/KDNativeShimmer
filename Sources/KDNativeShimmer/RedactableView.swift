@@ -11,108 +11,80 @@ import SwiftUI
 // MARK: - RedactionReason
 
 /// Reasons for redacting parts of the view.
-public enum RedactionReason {
+public enum RedactionReason: CaseIterable, Equatable, Sendable {
     case placeholder
     case placeholderCircle
     case confidential
     case blurred
 }
 
-// MARK: Step 2: Define Modifiers
+// MARK: - Modifiers
+
 struct Placeholder: ViewModifier {
-  @ViewBuilder
-  func body(content: Content) -> some View {
-    if #available(iOS 14.0, *) {
-      content.redacted(reason: RedactionReasons.placeholder)
-    } else {
-      content
-        .accessibility(label: Text("Placeholder"))
-        .opacity(0)
-        .overlay(
-          RoundedRectangle(cornerRadius: 2)
-            .fill(Color.black.opacity(0.1))
-            .padding(.vertical, 4.5)
-        )
+    func body(content: Content) -> some View {
+        content.redacted(reason: .placeholder)
     }
-  }
 }
 
 struct PlaceholderCircle: ViewModifier {
-  @ViewBuilder
-  func body(content: Content) -> some View {
-    if #available(iOS 14.0, *) {
-      content.redacted(reason: RedactionReasons.placeholder)
-    } else {
-      content
-        .accessibility(label: Text("Placeholder"))
-        .opacity(0)
-        .overlay(
-            Circle()
-            .fill(Color.black.opacity(0.1))
-            .padding(.vertical, 4.5)
-        )
+    func body(content: Content) -> some View {
+        content.redacted(reason: .placeholder)
     }
-  }
 }
 
 struct Confidential: ViewModifier {
-  func body(content: Content) -> some View {
-    content
-      .accessibility(label: Text("Confidential"))
-      .opacity(0)
-      .overlay(
-        RoundedRectangle(cornerRadius: 2)
-          .fill(Color.black.opacity(1))
-          .padding(.vertical, 4.5)
-    )
-  }
+    func body(content: Content) -> some View {
+        content
+            .accessibilityLabel(Text("Confidential"))
+            .opacity(0)
+            .overlay(
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(Color.black.opacity(1))
+                    .padding(.vertical, 4.5)
+            )
+    }
 }
 
 struct Blurred: ViewModifier {
-  func body(content: Content) -> some View {
-    content
-      .accessibility(label: Text("Blurred"))
-      .blur(radius: 4)
-  }
-}
-
-// MARK: Step 3: Define RedactableView
-struct RedactableView: ViewModifier {
-  let reason: RedactionReason?
-
-  @ViewBuilder
-  func body(content: Content) -> some View {
-    switch reason {
-    case .placeholder:
-      content
-        .modifier(Placeholder())
-    case .placeholderCircle:
-      content
-        .modifier(PlaceholderCircle())
-    case .confidential:
-      content
-        .modifier(Confidential())
-    case .blurred:
-      content
-        .modifier(Blurred())
-    case nil:
-      content
+    func body(content: Content) -> some View {
+        content
+            .accessibilityLabel(Text("Blurred"))
+            .blur(radius: 4)
     }
-  }
 }
 
-// MARK: Step 4: Define View Extension
+// MARK: - RedactableView
+
+struct RedactableView: ViewModifier {
+    let reason: RedactionReason?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        switch reason {
+        case .placeholder:
+            content.modifier(Placeholder())
+        case .placeholderCircle:
+            content.modifier(PlaceholderCircle())
+        case .confidential:
+            content.modifier(Confidential())
+        case .blurred:
+            content.modifier(Blurred())
+        case nil:
+            content
+        }
+    }
+}
+
+// MARK: - View Extensions
+
 extension View {
-  func redacted(reason: RedactionReason?) -> some View {
-      self
-        .modifier(RedactableView(reason: reason))
-  }
+    func redacted(reason: RedactionReason?) -> some View {
+        modifier(RedactableView(reason: reason))
+    }
 }
 
 public extension View {
-  func shimmerRedacted(reason: RedactionReason?) -> some View {
-      self
-        .modifier(RedactableView(reason: reason))
-  }
+    func shimmerRedacted(reason: RedactionReason?) -> some View {
+        modifier(RedactableView(reason: reason))
+    }
 }
-
