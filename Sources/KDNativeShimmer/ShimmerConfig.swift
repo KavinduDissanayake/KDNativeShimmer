@@ -25,15 +25,30 @@ public enum ShimmerRenderMode: Equatable, Sendable {
 /// A configuration class for the shimmer effect, with options for color, opacity, animation duration, direction, delay, accessibility, and redaction.
 public class ShimmerConfig: Equatable, @unchecked Sendable {
     public var shimmerBaseColor: Color
-    public var shimmerHighlightColor: Color
+    public var shimmerHighlightColor: Color {
+        didSet {
+            if !hasCustomGradient {
+                shimmerGradientStorage = Gradient(colors: [.clear, shimmerHighlightColor, .clear])
+            }
+        }
+    }
     public var shimmerOpacity: Double
     public var animationDuration: Double
-    public var shimmerGradient: Gradient
+    public var shimmerGradient: Gradient {
+        get { shimmerGradientStorage }
+        set {
+            hasCustomGradient = true
+            shimmerGradientStorage = newValue
+        }
+    }
     public var shouldRedact: Bool
     public var shimmerDirection: ShimmerDirection
     public var shimmerDelay: Double
     public var redactionReason: RedactionReason
     public var respectsReduceMotion: Bool
+
+    private var hasCustomGradient: Bool
+    private var shimmerGradientStorage: Gradient
 
     public init(
         shimmerBaseColor: Color = .gray,
@@ -51,7 +66,8 @@ public class ShimmerConfig: Equatable, @unchecked Sendable {
         self.shimmerHighlightColor = shimmerHighlightColor
         self.shimmerOpacity = shimmerOpacity
         self.animationDuration = animationDuration
-        self.shimmerGradient = shimmerGradient ?? Gradient(colors: [.clear, shimmerHighlightColor, .clear])
+        self.hasCustomGradient = (shimmerGradient != nil)
+        self.shimmerGradientStorage = shimmerGradient ?? Gradient(colors: [.clear, shimmerHighlightColor, .clear])
         self.shouldRedact = shouldRedact
         self.shimmerDirection = shimmerDirection
         self.shimmerDelay = shimmerDelay
@@ -66,7 +82,7 @@ public class ShimmerConfig: Equatable, @unchecked Sendable {
             shimmerHighlightColor: shimmerHighlightColor,
             shimmerOpacity: shimmerOpacity,
             animationDuration: animationDuration,
-            shimmerGradient: shimmerGradient,
+            shimmerGradient: hasCustomGradient ? shimmerGradientStorage : nil,
             shouldRedact: shouldRedact,
             shimmerDirection: shimmerDirection,
             shimmerDelay: shimmerDelay,

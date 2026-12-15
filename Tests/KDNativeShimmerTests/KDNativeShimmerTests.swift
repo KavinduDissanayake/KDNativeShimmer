@@ -32,7 +32,7 @@ final class KDNativeShimmerTests: XCTestCase {
         XCTAssertEqual(config, equivalent)
     }
 
-    // Test that customizing shimmerHighlightColor dynamically drives default shimmerGradient
+    // Test that customizing shimmerHighlightColor dynamically drives default shimmerGradient (in init AND post-init)
     func testShimmerHighlightColorDrivesDefaultGradient() {
         let customHighlight = Color.mint
         let config = ShimmerConfig(shimmerHighlightColor: customHighlight)
@@ -41,6 +41,16 @@ final class KDNativeShimmerTests: XCTestCase {
         XCTAssertEqual(config.shimmerGradient.stops[0].color, .clear)
         XCTAssertEqual(config.shimmerGradient.stops[1].color, customHighlight)
         XCTAssertEqual(config.shimmerGradient.stops[2].color, .clear)
+
+        // Post-init mutation should also update default gradient
+        config.shimmerHighlightColor = .purple
+        XCTAssertEqual(config.shimmerGradient.stops[1].color, .purple)
+
+        // Explicit shimmerGradient assignment locks out automatic override
+        let explicit = Gradient(colors: [.red, .yellow])
+        config.shimmerGradient = explicit
+        config.shimmerHighlightColor = .green
+        XCTAssertEqual(config.shimmerGradient.stops.count, 2)
     }
 
     // Test that legacy custom initializer works perfectly without compile errors

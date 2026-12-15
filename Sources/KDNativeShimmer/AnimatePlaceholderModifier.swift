@@ -15,6 +15,7 @@ public struct AnimatePlaceholderModifier: ViewModifier {
 
     @Binding var isLoading: Bool
     @State private var isAnim: Bool = false
+    @State private var loopToken: UUID = UUID()
     @Environment(\.shimmerConfig) private var environmentConfig
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -124,6 +125,7 @@ public struct AnimatePlaceholderModifier: ViewModifier {
                 if loading {
                     startAnimationLoop(config: config)
                 } else {
+                    loopToken = UUID()
                     isAnim = false
                 }
             }
@@ -133,6 +135,9 @@ public struct AnimatePlaceholderModifier: ViewModifier {
     private func startAnimationLoop(config: ShimmerConfig) {
         guard isLoading else { return }
 
+        let token = UUID()
+        loopToken = token
+
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) {
@@ -140,12 +145,13 @@ public struct AnimatePlaceholderModifier: ViewModifier {
         }
 
         DispatchQueue.main.async {
+            guard isLoading, loopToken == token else { return }
             if config.shimmerDelay > 0 {
                 withAnimation(.linear(duration: config.animationDuration)) {
                     isAnim = true
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + config.animationDuration + config.shimmerDelay) {
-                    if isLoading {
+                    if isLoading && loopToken == token {
                         startAnimationLoop(config: config)
                     }
                 }
