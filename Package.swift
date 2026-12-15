@@ -1,11 +1,13 @@
-// swift-tools-version:5.5
+// swift-tools-version:5.9
 import PackageDescription
 
 let package = Package(
     name: "KDNativeShimmer",
     platforms: [
-        .iOS(.v15), // Support for iOS 15 and above
-        .macOS(.v12)
+        .iOS(.v15),
+        .macOS(.v12),
+        .tvOS(.v15),
+        .watchOS(.v8)
     ],
     products: [
         .library(
@@ -19,13 +21,15 @@ let package = Package(
             name: "KDNativeShimmer",
             dependencies: [],
             path: "Sources",
-            exclude: ["Ss"]
+            exclude: ["Ss"],
+            resources: [
+                .process("KDNativeShimmer/PrivacyInfo.xcprivacy")
+            ]
         ),
         .testTarget(
             name: "KDNativeShimmerTests",
             dependencies: ["KDNativeShimmer"],
             path: "Tests"
         )
-    ],
-    swiftLanguageVersions: [.v5] // This ensures compatibility with Swift 5.x versions
+    ]
 )
